@@ -454,5 +454,171 @@ try {
   }, 60000);
 })();
 </script>
+  <section id="weatherPanel" style="
+max-width:1000px;
+margin:20px auto;
+padding:22px;
+background:linear-gradient(135deg,#123e61,#237ba5);
+color:white;
+border-radius:18px;
+box-sizing:border-box;
+">
+<h2 id="weatherTitle">🌤️ Hava Durumu</h2>
+
+<div id="weatherCurrent">
+Hava durumu yükleniyor...
+</div>
+
+<div id="weatherForecast" style="
+display:grid;
+grid-template-columns:repeat(5,minmax(0,1fr));
+gap:5px;
+margin-top:20px;
+text-align:center;
+"></div>
+
+<p style="font-size:11px;opacity:0.8;">
+Veri kaynağı: Open-Meteo
+</p>
+</section>
+
+<script>
+(function(){
+
+const district = document.getElementById("district");
+
+const locations = {
+"Şırnak Merkez":[37.4187,42.4918],
+"Silopi":[37.2497,42.4690],
+"Cizre":[37.3320,42.1848],
+"İdil":[37.3410,41.8900],
+"Uludere":[37.4450,42.8520],
+"Beytüşşebap":[37.5690,43.1650],
+"Güçlükonak":[37.4710,41.9120]
+};
+
+function weatherIcon(code){
+if(code === 0) return "☀️";
+if(code <= 2) return "🌤️";
+if(code === 3) return "☁️";
+if(code <= 48) return "🌫️";
+if(code >= 71 && code <= 77) return "❄️";
+if(code === 85 || code === 86) return "🌨️";
+if(code >= 95) return "⛈️";
+return "🌧️";
+}
+
+function weatherText(code){
+if(code === 0) return "Açık";
+if(code <= 2) return "Parçalı bulutlu";
+if(code === 3) return "Bulutlu";
+if(code <= 48) return "Sisli";
+if(code >= 71 && code <= 77) return "Karlı";
+if(code === 85 || code === 86) return "Kar yağışlı";
+if(code >= 95) return "Gök gürültülü";
+return "Yağışlı";
+}
+
+let requestId = 0;
+
+async function loadWeather(){
+
+const id = ++requestId;
+const city = district.value;
+const current = document.getElementById("weatherCurrent");
+const forecast = document.getElementById("weatherForecast");
+
+document.getElementById("weatherTitle").textContent =
+"🌤️ " + city + " Hava Durumu";
+
+current.textContent = "Yükleniyor...";
+forecast.innerHTML = "";
+
+try {
+
+const [lat,lon] = locations[city];
+
+const url =
+"https://api.open-meteo.com/v1/forecast"
++ "?latitude=" + lat
++ "&longitude=" + lon
++ "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
++ "&daily=weather_code,temperature_2m_max,temperature_2m_min"
++ "&timezone=Europe%2FIstanbul"
++ "&forecast_days=5";
+
+const response = await fetch(url);
+
+if(!response.ok) throw new Error();
+
+const data = await response.json();
+
+if(id !== requestId) return;
+
+const w = data.current;
+
+current.innerHTML = `
+<div style="font-size:48px;font-weight:bold;">
+${weatherIcon(w.weather_code)}
+${Math.round(w.temperature_2m)}°C
+</div>
+
+<h3>${weatherText(w.weather_code)}</h3>
+
+<p>Hissedilen: ${Math.round(w.apparent_temperature)}°C</p>
+
+<p>💧 Nem: %${w.relative_humidity_2m}</p>
+
+<p>💨 Rüzgâr: ${w.wind_speed_10m} km/sa</p>
+`;
+
+const d = data.daily;
+
+forecast.innerHTML = d.time.map((date,i)=>{
+
+const day = i === 0 ? "Bugün" :
+new Date(date+"T12:00:00").toLocaleDateString(
+"tr-TR",{weekday:"short"}
+);
+
+return `
+<div style="
+background:rgba(255,255,255,0.15);
+padding:10px 2px;
+border-radius:10px;
+font-size:12px;
+">
+<div>${day}</div>
+<div style="font-size:26px;margin:8px 0;">
+${weatherIcon(d.weather_code[i])}
+</div>
+<strong>${Math.round(d.temperature_2m_max[i])}°</strong>
+<div style="opacity:0.75;">
+${Math.round(d.temperature_2m_min[i])}°
+</div>
+</div>
+`;
+
+}).join("");
+
+}catch(error){
+
+if(id !== requestId) return;
+
+current.textContent =
+"Hava durumu alınamadı. Lütfen tekrar deneyin.";
+
+}
+
+}
+
+district.addEventListener("change",loadWeather);
+
+loadWeather();
+
+setInterval(loadWeather,600000);
+
+})();
+</script>
 </body>
 </html>
