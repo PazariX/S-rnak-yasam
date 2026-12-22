@@ -295,6 +295,156 @@ if(savedDistrict) {
 updateClock();
 setInterval(updateClock, 1000);
 </script>
+<script>
+(() => {
+  const district = document.getElementById("district");
+  const boxes = document.querySelectorAll(".time strong");
+  const info = document.querySelector(".hero p");
 
+  const keys = [
+    "Fajr", "Sunrise", "Dhuhr",
+    "Asr", "Maghrib", "Isha"
+  ];
+
+  const names = [
+    "İmsak", "Güneş", "Öğle",
+    "İkindi", "Akşam", "Yatsı"
+  ];
+
+  let prayers = [];
+  let requestId = 0;
+  let loadedKey = "";
+
+  const countdown = document.createElement("div");
+  countdown.style.cssText =
+    "font-size:22px;font-weight:bold;margin:18px 0";
+  info.before(countdown);
+
+  function dateKey() {
+    return new Date().toLocaleDateString("en-GB", {
+      timeZone: "Europe/Istanbul"
+    }).replaceAll("/", "-");
+  }
+
+  async function loadPrayers() {
+    const id = ++requestId;
+    const day = dateKey();
+    loadedKey = district.value + day;
+
+    prayers = [];
+    countdown.textContent = "";
+    boxes.forEach(b => b.textContent = "--:--");
+    info.textContent = "Vakitler yükleniyor...";
+
+    const city = district.value === "Şırnak Merkez"
+      ? "Şırnak" : district.value;
+
+    const address = encodeURIComponent(
+      city + ", Şırnak, Türkiye"
+    );
+
+    try {
+      const response = await fetch(
+        "https://api.aladhan.com/v1/timingsByAddress/"
+        + day + "?address=" + address
+        + "&method=13&timezonestring=Europe%2FIstanbul"
+      );
+
+      if (!response.ok) throw new Error();
+
+      const result = await response.json();
+      const times = result.data.timings;
+
+      const values = keys.map(k => times[k].slice(0,5));
+
+      if (!values.every(v => /^\d{2}:\d{2}$/.test(v))) {
+        throw new Error();
+      }
+
+      if (id !== requestId) return;
+
+      prayers = values;
+
+      prayers.forEach((time, i) => {
+        boxes[i].textContent = time;
+      });
+
+      info.textContent =
+        "Hesaplanan vakitler: AlAdhan. Resmi Diyanet vakitleriyle karşılaştırınız.";
+
+      updateCountdown();
+
+    } catch (error) {
+      if (id !== requestId) return;
+
+      info.textContent =
+        "Vakitler alınamadı. Lütfen tekrar deneyin.";
+
+      loadedKey = "";
+    }
+  }
+
+  function updateCountdown() {
+    if (!prayers.length) return;
+
+    const now = new Date().toLocaleTimeString("en-GB", {
+      timeZone: "Europe/Istanbul",
+      hour12: false
+    }).split(":").map(Number);
+
+    const seconds =
+      now[0]*3600 + now[1]*60 + now[2];
+
+    let next = -1;
+    let remaining = 0;
+
+    for (let i = 0; i < prayers.length; i++) {
+      if (i === 1) continue;
+
+      const parts = prayers[i].split(":").map(Number);
+      const target = parts[0]*3600 + parts[1]*60;
+
+      if (target > seconds) {
+        next = i;
+        remaining = target - seconds;
+        break;
+      }
+    }
+
+    if (next === -1) {
+      countdown.textContent =
+        "Sonraki vakit: Yarın imsak";
+      return;
+    }
+
+    const h = Math.floor(remaining / 3600);
+    const m = Math.floor(remaining % 3600 / 60);
+    const s = remaining % 60;
+
+    countdown.textContent =
+      names[next] + " vaktine kalan: " +
+      [h,m,s].map(n =>
+        String(n).padStart(2,"0")
+      ).join(":");
+
+    document.querySelectorAll(".time").forEach((box,i) => {
+      box.style.background =
+        i === next ? "#ffffff55" : "#ffffff20";
+    });
+  }
+
+  district.addEventListener("change", loadPrayers);
+
+  loadPrayers();
+
+  setInterval(updateCountdown, 1000);
+
+  setInterval(() => {
+    if (loadedKey !== district.value + dateKey()) {
+      loadPrayers();
+    }
+  }, 60000);
+})();
+</script>
 </body>
 </html>
