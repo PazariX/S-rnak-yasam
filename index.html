@@ -336,19 +336,27 @@ setInterval(updateClock, 1000);
     boxes.forEach(b => b.textContent = "--:--");
     info.textContent = "Vakitler yükleniyor...";
 
-    const city = district.value === "Şırnak Merkez"
-      ? "Şırnak" : district.value;
+    const locations = {
+  "Şırnak Merkez": [37.4187, 42.4918],
+  "Silopi": [37.2497, 42.4690],
+  "Cizre": [37.3320, 42.1848],
+  "İdil": [37.3410, 41.8900],
+  "Uludere": [37.4450, 42.8520],
+  "Beytüşşebap": [37.5690, 43.1650],
+  "Güçlükonak": [37.4710, 41.9120]
+};
 
-    const address = encodeURIComponent(
-      city + ", Şırnak, Türkiye"
-    );
+try {
+  const [lat, lon] = locations[district.value];
 
-    try {
-      const response = await fetch(
-        "https://api.aladhan.com/v1/timingsByAddress/"
-        + day + "?address=" + address
-        + "&method=13&timezonestring=Europe%2FIstanbul"
-      );
+  const response = await fetch(
+    "https://api.aladhan.com/v1/timings/"
+    + day
+    + "?latitude=" + lat
+    + "&longitude=" + lon
+    + "&method=13"
+    + "&timezonestring=Europe%2FIstanbul"
+  );
 
       if (!response.ok) throw new Error();
 
