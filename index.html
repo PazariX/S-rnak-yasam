@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Şırnak Yaşam</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f0f4f8;
+  color: #14283c;
+}
+header {
+  background: #102c3c;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+header h1 {
+  margin: 0;
+  font-size: 32px;
+}
+header p {
+  margin-bottom: 0;
+  color: #c2d9d6;
+}
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 18px;
+}
+.location {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+select {
+  padding: 12px;
+  border: 1px solid #d5dfe5;
+  border-radius: 10px;
+  background: white;
+  font-size: 15px;
+}
+.hero {
+  background: linear-gradient(135deg,#103b42,#087f5b);
+  color: white;
+  padding: 30px 20px;
+  border-radius: 20px;
+  text-align: center;
+}
+.hero h2 {
+  margin: 10px 0;
+}
+#clock {
+  font-size: 42px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+.times {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 8px;
+  margin-top: 22px;
+}
+.time {
+  background: #ffffff20;
+  padding: 12px 4px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.time strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 18px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 14px;
+  margin: 20px 0;
+}
+.tile {
+  background: white;
+  border: 1px solid #e1e8ed;
+  border-radius: 16px;
+  padding: 22px 8px;
+  text-align: center;
+  cursor: pointer;
+  color: #14283c;
+  font-size: 15px;
+  font-weight: bold;
+  box-shadow: 0 4px 12px #00000008;
+}
+.tile:hover {
+  background: #e2f5ed;
+}
+.emoji {
+  display: block;
+  font-size: 34px;
+  margin-bottom: 12px;
+}
+.panel {
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
+.panel h2 {
+  font-size: 20px;
+  margin-top: 0;
+}
+.panel p {
+  color: #657585;
+  line-height: 1.6;
+}
+.ad {
+  border: 2px dashed #b5c6cf;
+  border-radius: 15px;
+  text-align: center;
+  padding: 28px;
+  color: #657585;
+}
+footer {
+  text-align: center;
+  background: #102c3c;
+  color: white;
+  padding: 24px;
+  margin-top: 20px;
+  font-size: 13px;
+}
+@media(max-width:600px) {
+  .grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+  .times {
+    grid-template-columns: repeat(3,1fr);
+  }
+  header h1 {
+    font-size: 27px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ŞIRNAK YAŞAM</h1>
+  <p>Şehrin hayatı, tek bir platformda</p>
+</header>
+
+<main class="container">
+
+<div class="location">
+  <strong>📍 İlçenizi seçin</strong>
+  <select id="district" onchange="changeDistrict()">
+    <option>Şırnak Merkez</option>
+    <option>Silopi</option>
+    <option>Cizre</option>
+    <option>İdil</option>
+    <option>Uludere</option>
+    <option>Beytüşşebap</option>
+    <option>Güçlükonak</option>
+  </select>
+</div>
+
+<section class="hero">
+  <div id="date"></div>
+  <h2 id="city">Şırnak Merkez</h2>
+  <div id="clock">00:00:00</div>
+  <div>🕌 Günlük Namaz Vakitleri</div>
+
+  <div class="times">
+    <div class="time">İmsak<strong>--:--</strong></div>
+    <div class="time">Güneş<strong>--:--</strong></div>
+    <div class="time">Öğle<strong>--:--</strong></div>
+    <div class="time">İkindi<strong>--:--</strong></div>
+    <div class="time">Akşam<strong>--:--</strong></div>
+    <div class="time">Yatsı<strong>--:--</strong></div>
+  </div>
+  <p>Namaz vakitleri yakında aktif olacak.</p>
+</section>
+
+<div class="grid">
+
+<button class="tile" onclick="openSection('Ramazan İmsakiyesi')">
+<span class="emoji">🌙</span>
+Ramazan
+</button>
+
+<button class="tile" onclick="openSection('Nöbetçi Eczaneler')">
+<span class="emoji">💊</span>
+Nöbetçi Eczane
+</button>
+
+<button class="tile" onclick="openSection('Yerel Haberler')">
+<span class="emoji">📰</span>
+Yerel Haberler
+</button>
+
+<button class="tile" onclick="openSection('Belediye Duyuruları')">
+<span class="emoji">📢</span>
+Duyurular
+</button>
+
+<button class="tile" onclick="openSection('Hava Durumu')">
+<span class="emoji">🌤️</span>
+Hava Durumu
+</button>
+
+<button class="tile" onclick="openSection('Acil Duyurular')">
+<span class="emoji">🚨</span>
+Acil Duyurular
+</button>
+
+<button class="tile" onclick="openSection('Yerel İşletmeler')">
+<span class="emoji">🏪</span>
+Yerel İşletmeler
+</button>
+
+<button class="tile" onclick="openSection('Reklam Başvurusu')">
+<span class="emoji">📣</span>
+Reklam Ver
+</button>
+
+</div>
+
+<section class="panel" id="content">
+  <h2 id="sectionTitle">📰 Şırnak'tan Haberler</h2>
+  <p id="sectionText">
+    Şırnak Yaşam platformuna hoş geldiniz.
+    Haberler ve duyurular yakında yayınlanacaktır.
+  </p>
+</section>
+
+<div class="ad">
+  <strong>REKLAM ALANI</strong>
+  <p>İşletmenizi Şırnak'a tanıtın.</p>
+</div>
+
+</main>
+
+<footer>
+  © Şırnak Yaşam | Tüm hakları saklıdır.
+  <p>Bağımsız yerel bilgi platformu</p>
+</footer>
+
+<script>
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("tr-TR", {
+      timeZone: "Europe/Istanbul"
+    });
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("tr-TR", {
+      timeZone: "Europe/Istanbul",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      weekday: "long"
+    });
+}
+
+function changeDistrict() {
+  const district = document.getElementById("district").value;
+  document.getElementById("city").textContent = district;
+  localStorage.setItem("district", district);
+}
+
+function openSection(title) {
+  document.getElementById("sectionTitle").textContent = title;
+  document.getElementById("sectionText").textContent =
+    document.getElementById("district").value +
+    " için " + title + " bölümü hazırlanıyor.";
+
+  document.getElementById("content").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+const savedDistrict = localStorage.getItem("district");
+if(savedDistrict) {
+  document.getElementById("district").value = savedDistrict;
+  changeDistrict();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
