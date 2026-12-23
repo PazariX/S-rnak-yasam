@@ -217,7 +217,7 @@ Hava Durumu
 <span class="emoji">🚨</span>
 Acil Duyurular
 </button>
-
++
 <button class="tile" onclick="openBusinesses()">
 <span class="emoji">🏪</span>
 Yerel İşletmeler
@@ -1043,6 +1043,259 @@ type.addEventListener("change", loadTransport);
 
 document.querySelectorAll("button.tile").forEach(button => {
   if (!button.textContent.includes("Ulaşım Rehberi")) {
+    button.addEventListener("click", () => {
+      panel.style.display = "none";
+    });
+  }
+});
+
+})();
+</script>
+  <script>
+(function () {
+
+const businesses = [
+  {
+    name: "The Part Pizza & Hatay Döner",
+    district: "Silopi",
+    category: "Restoran ve Fast Food",
+    image: "thepartpizza.jpg",
+    description: "Acıktığınız her vakit hizmetinizdeyiz!",
+    address: "Cudi Mahallesi, İpekyolu Bulvarı No:86 D:C, 73400 Silopi/Şırnak",
+    hours: "11:00 - 02:00",
+    phone: "04865185050",
+    mobile: "05435175050",
+    instagram: "https://www.instagram.com/thepartpizza/"
+  }
+];
+
+const districts = [
+  "Tümü",
+  "Şırnak Merkez",
+  "Silopi",
+  "Cizre",
+  "İdil",
+  "Uludere",
+  "Beytüşşebap",
+  "Güçlükonak"
+];
+
+const categories = [
+  "Tümü",
+  "Restoran ve Fast Food",
+  "Kafe ve Pastane",
+  "Kuaför ve Güzellik",
+  "Market",
+  "Oto Servis",
+  "Tüp ve Su Bayileri",
+  "Elektronik",
+  "Mobilya",
+  "Otel",
+  "Diğer"
+];
+
+const panel = document.createElement("section");
+panel.id = "businessPanel";
+panel.className = "panel";
+
+panel.style.cssText = `
+  display:none;
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  margin-top:20px;
+  color:#183b38;
+`;
+
+panel.innerHTML = `
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>🏪 Yerel İşletmeler</h2>
+    <button id="closeBusinesses"
+      style="border:0;padding:10px;border-radius:8px;">
+      ✕
+    </button>
+  </div>
+
+  <p>Şırnak ve ilçelerindeki işletmeleri keşfedin.</p>
+
+  <input id="businessSearch"
+    placeholder="🔍 İşletme ara..."
+    style="width:100%;box-sizing:border-box;padding:13px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;">
+
+  <label>İlçe seçiniz</label>
+
+  <select id="businessDistrict"
+    style="width:100%;padding:12px;border-radius:10px;margin:8px 0 12px;">
+  </select>
+
+  <label>Kategori seçiniz</label>
+
+  <select id="businessCategory"
+    style="width:100%;padding:12px;border-radius:10px;margin:8px 0 15px;">
+  </select>
+
+  <div id="businessList"
+    style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;">
+  </div>
+`;
+
+document.getElementById("content").after(panel);
+
+const district = document.getElementById("businessDistrict");
+const category = document.getElementById("businessCategory");
+const search = document.getElementById("businessSearch");
+const list = document.getElementById("businessList");
+
+districts.forEach(d => district.add(new Option(d,d)));
+categories.forEach(c => category.add(new Option(c,c)));
+
+function renderBusinesses() {
+
+  list.replaceChildren();
+
+  const query = search.value.toLocaleLowerCase("tr-TR");
+
+  const results = businesses.filter(b =>
+    (district.value === "Tümü" || b.district === district.value) &&
+    (category.value === "Tümü" || b.category === category.value) &&
+    b.name.toLocaleLowerCase("tr-TR").includes(query)
+  );
+
+  if (!results.length) {
+    list.textContent = "Bu kategoride henüz işletme bulunmuyor.";
+    return;
+  }
+
+  results.forEach(b => {
+
+    const card = document.createElement("article");
+
+    card.style.cssText = `
+      border:1px solid #ddd;
+      border-radius:16px;
+      overflow:hidden;
+      background:white;
+      box-shadow:0 4px 12px #00000012;
+    `;
+
+    const photo = document.createElement("img");
+    photo.src = b.image;
+    photo.alt = b.name;
+    photo.style.cssText = `
+      width:100%;
+      height:220px;
+      object-fit:cover;
+    `;
+
+    photo.onerror = () => {
+      photo.style.display = "none";
+    };
+
+    card.appendChild(photo);
+
+    const info = document.createElement("div");
+    info.style.padding = "16px";
+
+    const title = document.createElement("h2");
+    title.textContent = b.name;
+    info.appendChild(title);
+
+    const details = [
+      "📍 " + b.district + " / Şırnak",
+      "🏪 " + b.category,
+      b.description,
+      "🕒 " + b.hours,
+      "📌 " + b.address,
+      "☎️ " + b.phone,
+      "📱 " + b.mobile
+    ];
+
+    details.forEach(value => {
+      const p = document.createElement("p");
+      p.textContent = value;
+      info.appendChild(p);
+    });
+
+    function addButton(label, url, color) {
+
+      const a = document.createElement("a");
+      a.textContent = label;
+      a.href = url;
+
+      if (url.startsWith("https:")) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+
+      a.style.cssText = `
+        display:block;
+        background:${color};
+        color:white;
+        padding:12px;
+        border-radius:9px;
+        text-align:center;
+        text-decoration:none;
+        font-weight:bold;
+        margin-top:8px;
+      `;
+
+      info.appendChild(a);
+    }
+
+    addButton(
+      "☎️ Sipariş Ver",
+      "tel:+90" + b.phone.slice(1),
+      "#00866a"
+    );
+
+    addButton(
+      "📱 Cep Telefonunu Ara",
+      "tel:+90" + b.mobile.slice(1),
+      "#00866a"
+    );
+
+    addButton(
+      "📸 Instagram",
+      b.instagram,
+      "#c13584"
+    );
+
+    addButton(
+      "📍 Yol Tarifi Al",
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent(b.name + ", " + b.address),
+      "#2563eb"
+    );
+
+    card.appendChild(info);
+    list.appendChild(card);
+
+  });
+}
+
+window.openBusinesses = function () {
+
+  panel.style.display = "block";
+
+  renderBusinesses();
+
+  panel.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+};
+
+document.getElementById("closeBusinesses")
+.addEventListener("click", () => {
+  panel.style.display = "none";
+});
+
+district.addEventListener("change", renderBusinesses);
+category.addEventListener("change", renderBusinesses);
+search.addEventListener("input", renderBusinesses);
+
+document.querySelectorAll("button.tile").forEach(button => {
+  if (!button.textContent.includes("Yerel İşletmeler")) {
     button.addEventListener("click", () => {
       panel.style.display = "none";
     });
