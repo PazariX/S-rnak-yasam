@@ -425,6 +425,16 @@ ezanButton.addEventListener("click", async () => {
   } else {
     try {
       await ezanAudio.play();
+      // GECICI EZAN TESTI
+ezanAudio.pause();
+ezanAudio.currentTime = 0;
+
+setTimeout(() => {
+    if (ezanEnabled) {
+        ezanAudio.currentTime = 0;
+        ezanAudio.play().catch(console.error);
+    }
+}, 30000);
       ezanEnabled = true;
       ezanButton.textContent = "🔔 Ezan sesi açık";
     } catch (error) {
