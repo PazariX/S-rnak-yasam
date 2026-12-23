@@ -847,7 +847,28 @@ const transportRoutes = [
   days: "Henüz doğrulanmadı",
   phone: ""
 }));
-
+transportRoutes.push(
+  {
+    district: "Cizre",
+    type: "Şehir İçi",
+    name: "Cizre Merkez - Devlet Hastanesi",
+    departure: "",
+    hours: "",
+    stops: "",
+    days: "",
+    phone: ""
+  },
+  ...["Silopi", "Uludere", "Beytüşşebap"].map(destination => ({
+    district: "Cizre",
+    type: "İlçeler Arası",
+    name: "Cizre - " + destination,
+    departure: "",
+    hours: "",
+    stops: "",
+    days: "",
+    phone: ""
+  }))
+);
 const panel = document.createElement("section");
 panel.id = "transportPanel";
 panel.className = "panel";
