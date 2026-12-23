@@ -394,7 +394,44 @@ try {
       loadedKey = "";
     }
   }
+const ezanAudio = new Audio("ezan%20mp3.mp3");
+ezanAudio.preload = "auto";
 
+let ezanEnabled = false;
+
+const ezanButton = document.createElement("button");
+ezanButton.textContent = "🔕 Ezan sesi kapalı";
+ezanButton.style.cssText = `
+  padding:12px 20px;
+  margin:12px auto;
+  display:block;
+  border:1px solid white;
+  border-radius:12px;
+  background:#ffffff25;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+`;
+
+countdown.after(ezanButton);
+
+ezanButton.addEventListener("click", async () => {
+  if (ezanEnabled) {
+    ezanEnabled = false;
+    ezanAudio.pause();
+    ezanAudio.currentTime = 0;
+    ezanButton.textContent = "🔕 Ezan sesi kapalı";
+  } else {
+    try {
+      await ezanAudio.play();
+      ezanEnabled = true;
+      ezanButton.textContent = "🔔 Ezan sesi açık";
+    } catch (error) {
+      alert("Ezan sesi oynatılamadı.");
+    }
+  }
+})
   function updateCountdown() {
     if (!prayers.length) return;
 
