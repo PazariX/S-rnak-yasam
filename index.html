@@ -442,6 +442,22 @@ ezanButton.addEventListener("click", async () => {
 
     const seconds =
       now[0]*3600 + now[1]*60 + now[2];
+    if (ezanEnabled && loadedKey === district.value + dateKey()) {
+  prayers.forEach((time, i) => {
+    if (i === 1) return;
+
+    const [hour, minute] = time.split(":").map(Number);
+    const target = hour * 3600 + minute * 60;
+    const key = "ezan-" + dateKey() + "-" + district.value + "-" + i;
+
+    if (seconds >= target && seconds < target + 60 &&
+        !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      ezanAudio.currentTime = 0;
+      ezanAudio.play().catch(console.error);
+    }
+  });
+}
 let next = -1;
 let remaining = 0;
 
