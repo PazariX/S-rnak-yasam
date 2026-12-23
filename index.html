@@ -405,18 +405,11 @@ try {
 
     const seconds =
       now[0]*3600 + now[1]*60 + now[2];
-const seconds =
-    now[0]*3600 + now[1]*60 + now[2];
-
-// Ezan kontrolü buraya gelecek.
-
 let next = -1;
 let remaining = 0;
-    let next = -1;
-    let remaining = 0;
 
-    for (let i = 0; i < prayers.length; i++) {
-      if (i === 1) continue;
+for (let i = 0; i < prayers.length; i++) {
+    if (i === 1) continue;
 
       const parts = prayers[i].split(":").map(Number);
       const target = parts[0]*3600 + parts[1]*60;
