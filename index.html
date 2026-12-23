@@ -724,7 +724,34 @@ setInterval(loadWeather,600000);
         phone.href = "tel:" + String(p.phone || "").replace(/[^\d+]/g, "");
         phone.style.color = "#00866a";
 
-        card.append(name, address, phone);
+       const route = document.createElement("a");
+
+route.textContent = "📍 Yol Tarifi Al";
+
+route.href =
+  "https://www.google.com/maps/dir/?api=1&destination=" +
+  encodeURIComponent(
+    p.name + " Eczanesi, " +
+    (p.address || "") + ", " +
+    selected + ", Şırnak, Türkiye"
+  );
+
+route.target = "_blank";
+route.rel = "noopener noreferrer";
+
+route.style.cssText = `
+  display:block;
+  background:#00866a;
+  color:white;
+  padding:12px;
+  margin-top:15px;
+  border-radius:10px;
+  text-align:center;
+  text-decoration:none;
+  font-weight:bold;
+`;
+
+card.append(name, address, phone, route);
         panel.appendChild(card);
       });
 
