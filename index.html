@@ -825,7 +825,28 @@ const transportTypes = [
   "Havalimanı Servisleri"
 ];
 
-const transportRoutes = [];
+const transportRoutes = [
+  "01 - Barbaros / Hastane",
+  "02 - Ş. Harun / Karşıyaka",
+  "03 - Otogar / Ş. Harun",
+  "04 - Ofis / Hastane",
+  "05 - Kizir / Hastane",
+  "06 - Başak / Hastane",
+  "07 - Bersis TOKİ / Otogar",
+  "08 - Cudi / Nuh",
+  "09 - Dicle / Hastane",
+  "Kizir / Karatay",
+  "Kizir / Görümlü Yolu"
+].map(name => ({
+  district: "Silopi",
+  type: "Şehir İçi",
+  name: name,
+  departure: "",
+  hours: "07:00 - 19:00 (2022 belediye bilgisi, güncel teyit gerekli)",
+  stops: "Ayrıntılı durak bilgileri bekleniyor",
+  days: "Henüz doğrulanmadı",
+  phone: ""
+}));
 
 const panel = document.createElement("section");
 panel.id = "transportPanel";
