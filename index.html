@@ -621,4 +621,157 @@ setInterval(loadWeather,600000);
 })();
 </script>
 </body>
+  <script>
+(() => {
+  const district = document.getElementById("district");
+
+  const panel = document.createElement("section");
+  panel.id = "eczanePanel";
+  panel.style.cssText = `
+    display:none;
+    background:white;
+    padding:20px;
+    margin:20px auto;
+    max-width:1000px;
+    border-radius:15px;
+  `;
+
+  document.body.appendChild(panel);
+
+  function normalize(text) {
+    return String(text || "")
+      .toLocaleLowerCase("tr")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ı/g, "i")
+      .trim();
+  }
+
+  let requestId = 0;
+
+  async function loadPharmacies() {
+    const id = ++requestId;
+    const selected = district.value;
+
+    panel.replaceChildren();
+
+    const title = document.createElement("h2");
+    title.textContent = "💊 " + selected + " Nöbetçi Eczaneler";
+    panel.appendChild(title);
+
+    const status = document.createElement("p");
+    status.textContent = "Eczaneler yükleniyor...";
+    panel.appendChild(status);
+
+    try {
+      const response = await fetch(
+        "https://eczaneadresi.com/api/public/v1/duty-pharmacies?city=sirnak"
+      );
+
+      if (!response.ok) throw new Error();
+
+      const result = await response.json();
+
+      if (id !== requestId) return;
+
+      const list = [
+        result.pharmacies,
+        result.data,
+        result.data?.pharmacies,
+        result.items,
+        result.results
+      ].find(Array.isArray);
+
+      if (!list) throw new Error();
+
+      const target = normalize(selected)
+        .replace("sirnak merkez", "merkez");
+
+      const pharmacies = list.filter(p => {
+        const name = normalize(p.district)
+          .replace("sirnak merkez", "merkez");
+
+        return name === target;
+      });
+
+      status.textContent = "";
+
+      if (!pharmacies.length) {
+        status.textContent =
+          "Bu ilçe için nöbetçi eczane kaydı bulunamadı.";
+        return;
+      }
+
+      pharmacies.forEach(p => {
+        const card = document.createElement("div");
+
+        card.style.cssText = `
+          background:#f0f8f5;
+          padding:16px;
+          margin:12px 0;
+          border-radius:12px;
+          border-left:5px solid #00866a;
+        `;
+
+        const name = document.createElement("h3");
+        name.textContent = p.name || "Eczane";
+
+        const address = document.createElement("p");
+        address.textContent = "📍 " + (p.address || "Adres belirtilmemiş");
+
+        const phone = document.createElement("a");
+        phone.textContent = "📞 " + (p.phone || "Telefon belirtilmemiş");
+        phone.href = "tel:" + String(p.phone || "").replace(/[^\d+]/g, "");
+        phone.style.color = "#00866a";
+
+        card.append(name, address, phone);
+        panel.appendChild(card);
+      });
+
+      const source = document.createElement("small");
+      source.textContent =
+        "Kaynak: Eczane Adresi. Gitmeden önce telefonla doğrulayınız.";
+      panel.appendChild(source);
+
+    } catch (error) {
+      if (id !== requestId) return;
+
+      status.textContent =
+        "Eczane bilgileri alınamadı. Lütfen tekrar deneyin.";
+    }
+  }
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest(
+      "button, a, .menu-item, .menu-card, .card, div"
+    );
+
+    if (!button) return;
+
+    const text = normalize(button.textContent);
+
+    if (text.includes("nobetci eczane") && text.length < 45) {
+      panel.style.display = "block";
+      loadPharmacies();
+
+      setTimeout(() => {
+        panel.scrollIntoView({behavior:"smooth"});
+      }, 150);
+    }
+  });
+
+  district.addEventListener("change", () => {
+    if (panel.style.display === "block") {
+      loadPharmacies();
+    }
+  });
+
+  setInterval(() => {
+    if (panel.style.display === "block") {
+      loadPharmacies();
+    }
+  }, 300000);
+
+})();
+</script>
 </html>
