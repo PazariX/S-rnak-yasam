@@ -804,5 +804,209 @@ card.append(name, address, phone, route);
 
 })();
 </script>
-  
+  <script>
+(function () {
+
+const transportDistricts = [
+  "Şırnak Merkez",
+  "Silopi",
+  "Cizre",
+  "İdil",
+  "Uludere",
+  "Beytüşşebap",
+  "Güçlükonak"
+];
+
+const transportTypes = [
+  "Tümü",
+  "Şehir İçi",
+  "İlçeler Arası",
+  "Köy ve Belde Servisleri",
+  "Havalimanı Servisleri"
+];
+
+const transportRoutes = [];
+
+const panel = document.createElement("section");
+panel.id = "transportPanel";
+panel.className = "panel";
+panel.style.cssText = `
+  display:none;
+  padding:20px;
+  margin-top:20px;
+  border-radius:16px;
+  background:white;
+  color:#183b38;
+`;
+
+panel.innerHTML = `
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>🚌 Ulaşım Rehberi</h2>
+    <button id="closeTransport"
+      style="border:0;background:#eee;padding:10px;border-radius:8px;">
+      ✕
+    </button>
+  </div>
+
+  <p>Şırnak ve ilçelerinin servis güzergâhları</p>
+
+  <label>İlçe seçiniz</label>
+  <select id="transportDistrict"
+    style="width:100%;padding:12px;margin:8px 0 15px;border-radius:10px;">
+  </select>
+
+  <label>Ulaşım türü</label>
+  <select id="transportType"
+    style="width:100%;padding:12px;margin:8px 0 15px;border-radius:10px;">
+  </select>
+
+  <div id="transportList"></div>
+`;
+
+const content = document.getElementById("content");
+
+if (content) {
+  content.after(panel);
+} else {
+  document.body.appendChild(panel);
+}
+
+const district = document.getElementById("transportDistrict");
+const type = document.getElementById("transportType");
+const list = document.getElementById("transportList");
+
+transportDistricts.forEach(name => {
+  district.add(new Option(name, name));
+});
+
+transportTypes.forEach(name => {
+  type.add(new Option(name, name));
+});
+
+function loadTransport() {
+
+  list.replaceChildren();
+
+  const routes = transportRoutes.filter(r =>
+    r.district === district.value &&
+    (type.value === "Tümü" || r.type === type.value)
+  );
+
+  if (!routes.length) {
+    list.innerHTML = `
+      <div style="background:#f0f7f5;padding:25px;border-radius:12px;text-align:center;">
+        <div style="font-size:40px;">🚌</div>
+        <h3>Güzergâh bilgileri hazırlanıyor</h3>
+        <p>Doğrulanan servis bilgileri yakında burada yayınlanacaktır.</p>
+      </div>
+    `;
+    return;
+  }
+
+  routes.forEach(r => {
+
+    const card = document.createElement("div");
+
+    card.style.cssText = `
+      border:1px solid #ddd;
+      padding:16px;
+      border-radius:12px;
+      margin-bottom:12px;
+    `;
+
+    const title = document.createElement("h3");
+    title.textContent = "🚌 " + r.name;
+    card.appendChild(title);
+
+    const details = [
+      ["📍 Kalkış noktası", r.departure],
+      ["🕒 Kalkış saatleri", r.hours],
+      ["🚏 Duraklar", r.stops],
+      ["📅 Çalışma günleri", r.days]
+    ];
+
+    details.forEach(([label, value]) => {
+      const p = document.createElement("p");
+      p.textContent = label + ": " +
+        (value || "Henüz doğrulanmadı");
+      card.appendChild(p);
+    });
+
+    if (r.phone) {
+      const phone = document.createElement("a");
+      phone.href = "tel:" + r.phone;
+      phone.textContent = "📞 Servisi Ara";
+      phone.style.cssText = `
+        display:block;
+        background:#00866a;
+        color:white;
+        padding:12px;
+        text-align:center;
+        border-radius:8px;
+        text-decoration:none;
+        margin-top:10px;
+      `;
+      card.appendChild(phone);
+    }
+
+    if (r.departure) {
+      const map = document.createElement("a");
+
+      map.href =
+        "https://www.google.com/maps/dir/?api=1&destination=" +
+        encodeURIComponent(
+          r.departure + ", " + r.district + ", Şırnak, Türkiye"
+        );
+
+      map.target = "_blank";
+      map.rel = "noopener noreferrer";
+      map.textContent = "📍 Yol Tarifi Al";
+
+      map.style.cssText = `
+        display:block;
+        background:#2563eb;
+        color:white;
+        padding:12px;
+        text-align:center;
+        border-radius:8px;
+        text-decoration:none;
+        margin-top:10px;
+      `;
+
+      card.appendChild(map);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+window.openTransport = function () {
+
+  panel.style.display = "block";
+  loadTransport();
+
+  panel.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+};
+
+document.getElementById("closeTransport")
+  .addEventListener("click", () => {
+    panel.style.display = "none";
+  });
+
+district.addEventListener("change", loadTransport);
+type.addEventListener("change", loadTransport);
+
+document.querySelectorAll("button.tile").forEach(button => {
+  if (!button.textContent.includes("Ulaşım Rehberi")) {
+    button.addEventListener("click", () => {
+      panel.style.display = "none";
+    });
+  }
+});
+
+})();
+</script>
 </html>
