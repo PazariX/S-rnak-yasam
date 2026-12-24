@@ -17,10 +17,12 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
 
-      - name: Valilik baglanti testi
+      - name: Duyurulari ayikla
         run: |
           python - <<'PY'
           from playwright.sync_api import sync_playwright
+          from urllib.parse import urljoin, urlparse
+          import re
 
           with sync_playwright() as p:
               browser = p.chromium.launch()
@@ -29,13 +31,51 @@ jobs:
                   "https://www.sirnak.gov.tr/duyurular",
                   timeout=60000
               )
-              print("HTTP:", response.status)
-              for link in page.locator("a").all():
-                text = link.inner_text().strip()
-                href = link.get_attribute("href")
-                if text and href:
-                    print(text, " | ", href)
-              browser.close()
+
               if response.status >= 400:
                   raise SystemExit(1)
+
+              seen = set()
+
+              for link in page.locator("a").all():
+                  title = link.inner_text().strip()
+                  href = link.get_attribute("href") or ""
+                  url = urljoin(page.url, href)
+
+                  if urlparse(url).hostname not in (
+                      "www.sirnak.gov.tr", "sirnak.gov.tr"
+                  ):
+                      continue
+
+                  if not title or not urlparse(url).path.endswith("-merkezicerik"):
+                      continue
+
+                  if url in seen:
+                      continue
+
+                  seen.add(url)
+
+                  date = ""
+                  parent = link
+
+                  for i in range(4):
+                      parent = parent.locator("..")
+                      text = parent.inner_text()
+                      match = re.search(
+                          r"\b\d{1,2}\s+(?:Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara)\s+\d{4}\b",
+                          text
+                      )
+                      if match:
+                          date = match.group()
+                          break
+
+                  print("BASLIK:", title)
+                  print("TARIH:", date or "Bulunamadi")
+                  print("LINK:", url)
+                  print("--------------------")
+
+              browser.close()
+
+              if not seen:
+                  raise SystemExit("Duyuru bulunamadi")
           PY
