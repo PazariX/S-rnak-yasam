@@ -10,10 +10,26 @@ jobs:
   kontrol:
     runs-on: ubuntu-latest
     steps:
+      - name: Playwright kurulumu
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
       - name: Valilik baglanti testi
         run: |
-          curl --fail --location --max-time 30 \
-            --retry 2 --retry-delay 5 \
-            "https://sirnak.gov.tr/duyurular" \
-            -o duyurular.html
-          wc -c duyurular.html
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              response = page.goto(
+                  "https://www.sirnak.gov.tr/duyurular",
+                  timeout=60000
+              )
+              print("HTTP:", response.status)
+              print(page.locator("body").inner_text()[:5000])
+              browser.close()
+              if response.status >= 400:
+                  raise SystemExit(1)
+          PY
