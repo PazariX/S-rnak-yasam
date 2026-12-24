@@ -13,6 +13,7 @@ jobs:
       - name: Valilik baglanti testi
         run: |
           curl --fail --location --max-time 30 \
-            "https://www.sirnak.gov.tr/duyurular" \
+            --retry 2 --retry-delay 5 \
+            "https://sirnak.gov.tr/duyurular" \
             -o duyurular.html
           wc -c duyurular.html
