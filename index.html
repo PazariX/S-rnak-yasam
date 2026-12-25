@@ -1509,4 +1509,19 @@ async function openValilikDuyurulari() {
       </div>
 
     </div>
+    <p id="piyasa-durum"
+       style="font-size:11px;color:#777;text-align:center;">
+      Veri bağlantısı bekleniyor.
+    </p>
+  `;
+
+  const header = document.querySelector("header");
+
+  if (header) {
+    header.after(panel);
+  } else {
+    document.body.prepend(panel);
+  }
+})();
+</script>
 </html>
