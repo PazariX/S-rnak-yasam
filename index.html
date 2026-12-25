@@ -2032,4 +2032,37 @@ setInterval(piyasaGuncelle, 300000);
 
 })();
 </script>
+  <script>
+(async function () {
+  try {
+    const cevap = await fetch(
+      "https://api.dedas.com.tr/api/v2/Interruptions/getplannedqutages",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          request: {
+            cityId: 6,
+            districtId: 59,
+            installationId: null,
+            interruptStartDate: "2026-12-26",
+            interruptStartDateEnd: null
+          }
+        })
+      }
+    );
+
+    if (!cevap.ok) {
+      throw new Error("HTTP " + cevap.status);
+    }
+
+    const veri = await cevap.json();
+    console.log("DEDAŞ TEST:", veri);
+  } catch (hata) {
+    console.error("DEDAŞ HATA:", hata);
+  }
+})();
+</script>
 </html>
