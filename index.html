@@ -2033,36 +2033,145 @@ setInterval(piyasaGuncelle, 300000);
 })();
 </script>
   <script>
-(async function () {
-  try {
-    const cevap = await fetch(
-      "https://api.dedas.com.tr/api/v2/Interruptions/getplannedqutages",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          request: {
-            cityId: 6,
-            districtId: 59,
-            installationId: null,
-            interruptStartDate: "2026-12-26",
-            interruptStartDateEnd: null
-          }
-        })
-      }
-    );
+(function () {
+  const pencere = document
+    .getElementById("elektrik-kapat")
+    ?.closest("dialog");
 
-    if (!cevap.ok) {
-      throw new Error("HTTP " + cevap.status);
+  if (!pencere) return;
+
+  const alan = document.createElement("div");
+
+  alan.innerHTML = `
+    <label>İlçenizi seçiniz</label>
+    <select id="dedas-ilce"
+      style="width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;">
+      <option value="60">Şırnak Merkez</option>
+      <option value="59">Silopi</option>
+      <option value="56">Cizre</option>
+      <option value="58">İdil</option>
+      <option value="61">Uludere</option>
+      <option value="55">Beytüşşebap</option>
+      <option value="57">Güçlükonak</option>
+    </select>
+
+    <label>Kesinti tarihi</label>
+    <input type="date" id="dedas-tarih"
+      style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;">
+
+    <button id="dedas-sorgula"
+      style="width:100%;padding:14px;background:#eab308;color:#14283c;border:0;border-radius:10px;font-weight:bold;cursor:pointer;">
+      Kesintileri Göster
+    </button>
+
+    <div id="dedas-sonuc"
+      style="margin-top:15px;max-height:300px;overflow:auto;">
+    </div>
+  `;
+
+  const eskiBilgi = pencere.querySelector("div");
+  if (eskiBilgi) {
+    eskiBilgi.replaceWith(alan);
+  } else {
+    pencere.appendChild(alan);
+  }
+
+  const ilce = alan.querySelector("#dedas-ilce");
+  const tarih = alan.querySelector("#dedas-tarih");
+  const sonuc = alan.querySelector("#dedas-sonuc");
+  const sorgula = alan.querySelector("#dedas-sorgula");
+
+  tarih.value = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Istanbul"
+  }).format(new Date());
+
+  sorgula.onclick = async function () {
+    if (!tarih.value) {
+      sonuc.textContent = "Lütfen tarih seçiniz.";
+      return;
     }
 
-    const veri = await cevap.json();
-    console.log("DEDAŞ TEST:", veri);
-  } catch (hata) {
-    console.error("DEDAŞ HATA:", hata);
-  }
+    sorgula.disabled = true;
+    sonuc.textContent = "Kesintiler sorgulanıyor...";
+
+    try {
+      const cevap = await fetch(
+        "https://api.dedas.com.tr/api/v2/Interruptions/getplannedqutages",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            request: {
+              cityId: 6,
+              districtId: Number(ilce.value),
+              installationId: null,
+              interruptStartDate: tarih.value,
+              interruptStartDateEnd: null
+            }
+          })
+        }
+      );
+
+      if (!cevap.ok) {
+        throw new Error("Bağlantı hatası");
+      }
+
+      const veri = await cevap.json();
+
+      if (!veri.succeeded || !Array.isArray(veri.data)) {
+        throw new Error("Veri alınamadı");
+      }
+
+      sonuc.replaceChildren();
+
+      if (veri.data.length === 0) {
+        sonuc.textContent =
+          "Seçilen tarih için planlı elektrik kesintisi kaydı bulunamadı.";
+        return;
+      }
+
+      veri.data.forEach(k => {
+        const kart = document.createElement("div");
+
+        kart.style.cssText = `
+          background:#fff7df;
+          border:1px solid #eab308;
+          border-radius:12px;
+          padding:14px;
+          margin-bottom:10px;
+        `;
+
+        const bilgiler = [
+          "⚡ Planlı Elektrik Kesintisi",
+          "İlçe: " + (k.ilceAd || "-"),
+          "Adres: " + (k.adres || "-"),
+          "Tarih: " + (k.kesintibaslangic || "").slice(0,10),
+          "Başlangıç: " + (k.baslangicsaat || "-"),
+          "Bitiş: " + (k.bitissaat || "-"),
+          "Açıklama: " + (k.bilgitr || "-")
+        ];
+
+        bilgiler.forEach((bilgi, i) => {
+          const satir = document.createElement("div");
+          satir.textContent = bilgi;
+          satir.style.marginBottom = "8px";
+          if (i === 0) satir.style.fontWeight = "bold";
+          kart.appendChild(satir);
+        });
+
+        sonuc.appendChild(kart);
+      });
+
+    } catch (hata) {
+      sonuc.textContent =
+        "Kesinti bilgileri alınamadı. Lütfen tekrar deneyiniz.";
+      console.error(hata);
+    } finally {
+      sorgula.disabled = false;
+    }
+  };
 })();
 </script>
 </html>
