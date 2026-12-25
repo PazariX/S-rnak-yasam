@@ -1536,12 +1536,11 @@ async function piyasaGuncelle() {
     if (!cevap.ok) throw new Error("API");
 
     const veri = await cevap.json();
-
-    const kurlar = [
-      ["gram-altin", "Gram Altın"],
-      ["dolar-kur", "Dolar"],
-      ["euro-kur", "Euro"]
-    ];
+   const kurlar = [
+  ["gram-altin", "gram-altin"],
+  ["dolar-kur", "USD"],
+  ["euro-kur", "EUR"]
+];
 
     for (const [id, ad] of kurlar) {
       const fiyat = veri[ad]?.["Satış"];
@@ -1553,7 +1552,7 @@ async function piyasaGuncelle() {
 
     durum.textContent =
       "Satış fiyatları | Kaynak: Trunçgil Finans | " +
-      (veri["Güncelleme Tarihi"] || "");
+     (veri["Update_Date"] || "");
 
   } catch (hata) {
     durum.textContent =
