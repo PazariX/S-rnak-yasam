@@ -1546,8 +1546,47 @@ async function piyasaGuncelle() {
       const fiyat = veri[ad]?.["Satış"];
       if (!fiyat) throw new Error("Fiyat");
 
-      document.getElementById(id).textContent =
-        fiyat + " ₺";
+      const eleman = document.getElementById(id);
+
+const sayi = Number(
+  String(fiyat).replace(/\./g, "").replace(",", ".")
+);
+
+const degisim = Number(
+  String(veri[ad]["Değişim"] ?? "")
+    .replace("%", "")
+    .replace(",", ".")
+    .trim() || NaN
+);
+
+eleman.textContent = Number.isFinite(sayi)
+  ? sayi.toLocaleString("tr-TR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) + " ₺"
+  : fiyat + " ₺";
+
+eleman.style.fontSize = "20px";
+eleman.style.color = "#14283c";
+
+if (Number.isFinite(degisim)) {
+  const renk = degisim > 0 ? "#16a34a" :
+    degisim < 0 ? "#dc2626" : "#64748b";
+
+  const ok = degisim > 0 ? "▲" :
+    degisim < 0 ? "▼" : "—";
+
+  eleman.style.color = renk;
+
+  const etiket = document.createElement("span");
+  etiket.style.cssText =
+    "display:block;font-size:12px;margin-top:6px;color:" + renk;
+
+  etiket.textContent = ok + " %" +
+    Math.abs(degisim).toFixed(2).replace(".", ",");
+
+  eleman.appendChild(etiket);
+}
     }
 
     durum.textContent =
