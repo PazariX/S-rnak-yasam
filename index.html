@@ -2077,6 +2077,26 @@ setInterval(piyasaGuncelle, 300000);
   }
 
   const ilce = alan.querySelector("#dedas-ilce");
+  const anaIlce = document.getElementById("district");
+
+const ilceKodlari = {
+  "Şırnak Merkez": "60",
+  "Silopi": "59",
+  "Cizre": "56",
+  "İdil": "58",
+  "Uludere": "61",
+  "Beytüşşebap": "55",
+  "Güçlükonak": "57"
+};
+
+function ilceEsitle() {
+  if (anaIlce && ilceKodlari[anaIlce.value]) {
+    ilce.value = ilceKodlari[anaIlce.value];
+  }
+}
+
+ilceEsitle();
+anaIlce?.addEventListener("change", ilceEsitle);
   const tarih = alan.querySelector("#dedas-tarih");
   const sonuc = alan.querySelector("#dedas-sonuc");
   const sorgula = alan.querySelector("#dedas-sorgula");
