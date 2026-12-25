@@ -1873,4 +1873,163 @@ setInterval(piyasaGuncelle, 300000);
 
 })();
 </script>
+  <script>
+(function () {
+  const buton = document.createElement("button");
+
+  buton.innerHTML = `
+    <div style="font-size:26px;">💧</div>
+    <div>Su Kesintileri</div>
+  `;
+
+  buton.style.cssText = `
+    display:block;
+    width:100%;
+    max-width:1200px;
+    margin:12px auto;
+    padding:15px;
+    background:white;
+    color:#14283c;
+    border:1px solid #ddd;
+    border-radius:12px;
+    font-weight:bold;
+    cursor:pointer;
+  `;
+
+  const pencere = document.createElement("dialog");
+
+  pencere.style.cssText = `
+    width:90%;
+    max-width:480px;
+    border:0;
+    border-radius:16px;
+    padding:20px;
+    color:#14283c;
+    box-shadow:0 0 0 100vmax #0008;
+  `;
+
+  pencere.innerHTML = `
+    <button id="su-kapat"
+      style="float:right;padding:8px;
+      border:0;border-radius:8px;">
+      ✕
+    </button>
+
+    <h3>💧 Su Kesintileri</h3>
+
+    <p>İlçenizi seçiniz.</p>
+
+    <select id="su-ilce"
+      style="width:100%;padding:12px;
+      border:1px solid #ddd;
+      border-radius:10px;">
+
+      <option value="https://sirnak.bel.tr">
+        Şırnak Merkez
+      </option>
+
+      <option value="https://silopi.bel.tr">
+        Silopi
+      </option>
+
+      <option value="https://cizre.bel.tr">
+        Cizre
+      </option>
+
+      <option value="https://idil.bel.tr">
+        İdil
+      </option>
+
+      <option value="https://www.turkiye.gov.tr">
+        Uludere
+      </option>
+
+      <option value="https://beytussebap.bel.tr">
+        Beytüşşebap
+      </option>
+
+      <option value="https://guclukonak.bel.tr">
+        Güçlükonak
+      </option>
+
+    </select>
+
+    <div style="background:#eff6ff;
+      padding:12px;margin-top:15px;
+      border-radius:10px;">
+      Otomatik kesinti verisi henüz
+      mevcut değildir. Güncel bilgi için
+      belediye duyurularını kontrol ediniz.
+    </div>
+
+    <button id="su-sorgula"
+      style="width:100%;background:#2563eb;
+      color:white;border:0;padding:14px;
+      margin-top:15px;border-radius:10px;
+      cursor:pointer;font-weight:bold;">
+      Belediye Sayfasına Git
+    </button>
+
+    <p style="font-size:12px;color:#777;">
+      Kaynak: İlçe belediyeleri
+    </p>
+  `;
+
+  document.body.appendChild(pencere);
+
+  const elektrik = Array.from(
+    document.querySelectorAll("button")
+  ).find(b =>
+    b.textContent.trim().includes(
+      "Elektrik Kesintileri"
+    )
+  );
+
+  if (elektrik) {
+    const alan = document.createElement("div");
+
+    alan.style.cssText = `
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      max-width:1200px;
+      margin:12px auto;
+    `;
+
+    elektrik.before(alan);
+    elektrik.style.margin = "0";
+    buton.style.margin = "0";
+
+    alan.append(elektrik, buton);
+
+  } else {
+    const piyasa = document.getElementById(
+      "piyasa-paneli"
+    );
+
+    if (piyasa) {
+      piyasa.after(buton);
+    } else {
+      document.body.prepend(buton);
+    }
+  }
+
+  buton.onclick = () => pencere.showModal();
+
+  pencere.querySelector("#su-kapat")
+    .onclick = () => pencere.close();
+
+  pencere.querySelector("#su-sorgula")
+    .onclick = () => {
+      const adres = pencere.querySelector(
+        "#su-ilce"
+      ).value;
+
+      window.open(
+        adres, "_blank", "noopener,noreferrer"
+      );
+    };
+
+})();
+</script>
 </html>
