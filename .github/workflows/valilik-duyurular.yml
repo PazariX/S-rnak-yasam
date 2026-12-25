@@ -6,7 +6,7 @@ on:
     - cron: '17 * * * *'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   kontrol:
@@ -23,7 +23,7 @@ jobs:
           from playwright.sync_api import sync_playwright
           from urllib.parse import urljoin, urlparse
           import re
-
+          import json
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page()
@@ -35,8 +35,8 @@ jobs:
               if response.status >= 400:
                   raise SystemExit(1)
 
-              seen = set()
-
+              seen = set() 
+              duyurular=[]
               for link in page.locator("a").all():
                   title = link.inner_text().strip()
                   href = link.get_attribute("href") or ""
@@ -68,7 +68,7 @@ jobs:
                       if match:
                           date = match.group()
                           break
-
+                  duyurular.append({"baslik": title, "tarih": date, "link": url})
                   print("BASLIK:", title)
                   print("TARIH:", date or "Bulunamadi")
                   print("LINK:", url)
@@ -78,4 +78,6 @@ jobs:
 
               if not seen:
                   raise SystemExit("Duyuru bulunamadi")
+              with open("duyurular.json", "w", encoding="utf-8") as f:
+                 json.dump(duyurular, f, ensure_ascii=False, indent=2)
           PY
