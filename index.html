@@ -2192,6 +2192,15 @@ anaIlce?.addEventListener("change", ilceEsitle);
       sorgula.disabled = false;
     }
   };
+  new MutationObserver(() => {
+    if (pencere.open) {
+        ilceEsitle();
+        sorgula.click();
+    }
+}).observe(pencere, {
+    attributes: true,
+    attributeFilter: ["open"]
+});
 })();
 </script>
 </html>
