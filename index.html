@@ -1602,4 +1602,176 @@ if (Number.isFinite(degisim)) {
 piyasaGuncelle();
 setInterval(piyasaGuncelle, 300000);
 </script>
+  <script>
+(function () {
+  const pencere = document.createElement("dialog");
+
+  pencere.style.cssText = `
+    width:90%;
+    max-width:480px;
+    border:0;
+    border-radius:16px;
+    padding:20px;
+    color:#14283c;
+    box-shadow:0 0 0 100vmax #0008;
+  `;
+
+  pencere.innerHTML = `
+    <button id="piyasa-kapat"
+      style="float:right;border:0;background:#eee;
+      padding:8px 12px;border-radius:8px;cursor:pointer;">
+      ✕
+    </button>
+
+    <h3 id="piyasa-baslik"></h3>
+    <div id="piyasa-detay"></div>
+
+    <p style="font-size:11px;color:#777;">
+      Kaynak: Trunçgil Finans
+    </p>
+  `;
+
+  document.body.appendChild(pencere);
+
+  pencere.querySelector("#piyasa-kapat").onclick =
+    () => pencere.close();
+
+  const detay = pencere.querySelector("#piyasa-detay");
+
+  async function detayAc(tur) {
+    pencere.querySelector("#piyasa-baslik").textContent =
+      tur === "altin" ? "🟡 Altın Fiyatları" :
+      tur === "USD" ? "💵 Amerikan Doları" :
+      "💶 Euro";
+
+    detay.textContent = "Fiyatlar yükleniyor...";
+
+    if (!pencere.open) pencere.showModal();
+
+    try {
+      const cevap = await fetch(
+        "https://finans.truncgil.com/today.json"
+      );
+
+      if (!cevap.ok) throw new Error();
+
+      const veri = await cevap.json();
+
+      const liste = tur === "altin" ? [
+        ["Gram Altın", "gram-altin"],
+        ["Çeyrek Altın", "ceyrek-altin"],
+        ["Yarım Altın", "yarim-altin"],
+        ["Tam Altın", "tam-altin"],
+        ["Cumhuriyet Altını", "cumhuriyet-altini"]
+      ] : [
+        [tur === "USD" ? "Dolar" : "Euro", tur]
+      ];
+
+      detay.replaceChildren();
+
+      for (const [isim, anahtar] of liste) {
+        const bilgi = veri[anahtar];
+
+        const kart = document.createElement("div");
+
+        kart.style.cssText =
+          "background:#f4f6f9;padding:12px;" +
+          "border-radius:10px;margin:8px 0;";
+
+        kart.textContent = isim;
+
+        const fiyatlar = document.createElement("div");
+
+        fiyatlar.style.cssText =
+          "display:flex;justify-content:space-between;" +
+          "margin-top:8px;font-size:14px;";
+
+        const alis = document.createElement("span");
+        const satis = document.createElement("span");
+
+        alis.textContent =
+          "Alış: " + (bilgi?.["Alış"] ?? "—") + " ₺";
+
+        satis.textContent =
+          "Satış: " + (bilgi?.["Satış"] ?? "—") + " ₺";
+
+        fiyatlar.append(alis, satis);
+        kart.appendChild(fiyatlar);
+        detay.appendChild(kart);
+      }
+
+      if (tur !== "altin") {
+        const kur = Number(
+          String(veri[tur]?.["Satış"] ?? "")
+          .replace(/\./g, "").replace(",", ".")
+        );
+
+        const hesap = document.createElement("div");
+
+        hesap.innerHTML = `
+          <h4>Döviz Hesaplayıcı</h4>
+          <input type="number" min="0" value="1"
+            style="width:100%;padding:12px;
+            box-sizing:border-box;border:1px solid #ddd;
+            border-radius:8px;">
+          <p style="font-size:12px;">
+            Satış kuru üzerinden TL karşılığı
+          </p>
+          <strong style="font-size:22px;color:#16834b;">
+          </strong>
+        `;
+
+        detay.appendChild(hesap);
+
+        const input = hesap.querySelector("input");
+        const sonuc = hesap.querySelector("strong");
+
+        function hesapla() {
+          sonuc.textContent =
+            Number.isFinite(kur) && kur > 0 &&
+            input.value !== "" && Number(input.value) >= 0
+            ? (Number(input.value) * kur)
+              .toLocaleString("tr-TR", {
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+              }) + " ₺"
+            : "Hesaplanamadı";
+        }
+
+        input.oninput = hesapla;
+        hesapla();
+      }
+
+    } catch (hata) {
+      detay.textContent = "Veriler alınamadı.";
+    }
+  }
+
+  const kartlar = [
+    ["gram-altin", "altin"],
+    ["dolar-kur", "USD"],
+    ["euro-kur", "EUR"]
+  ];
+
+  for (const [id, tur] of kartlar) {
+    const kart = document.getElementById(id)
+      ?.closest(".piyasa-kart");
+
+    if (!kart) continue;
+
+    kart.style.cursor = "pointer";
+    kart.tabIndex = 0;
+    kart.setAttribute("role", "button");
+
+    kart.onclick = () => detayAc(tur);
+
+    kart.onkeydown = e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        detayAc(tur);
+      }
+    };
+  }
+})();
+</script>
 </html>
