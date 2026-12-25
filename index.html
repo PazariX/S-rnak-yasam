@@ -1524,4 +1524,44 @@ async function openValilikDuyurulari() {
   }
 })();
 </script>
+  <script>
+async function piyasaGuncelle() {
+  const durum = document.getElementById("piyasa-durum");
+
+  try {
+    const cevap = await fetch(
+      "https://finans.truncgil.com/today.json"
+    );
+
+    if (!cevap.ok) throw new Error("API");
+
+    const veri = await cevap.json();
+
+    const kurlar = [
+      ["gram-altin", "Gram Altın"],
+      ["dolar-kur", "Dolar"],
+      ["euro-kur", "Euro"]
+    ];
+
+    for (const [id, ad] of kurlar) {
+      const fiyat = veri[ad]?.["Satış"];
+      if (!fiyat) throw new Error("Fiyat");
+
+      document.getElementById(id).textContent =
+        fiyat + " ₺";
+    }
+
+    durum.textContent =
+      "Satış fiyatları | Kaynak: Trunçgil Finans | " +
+      (veri["Güncelleme Tarihi"] || "");
+
+  } catch (hata) {
+    durum.textContent =
+      "Piyasa verileri şu anda alınamadı.";
+  }
+}
+
+piyasaGuncelle();
+setInterval(piyasaGuncelle, 300000);
+</script>
 </html>
