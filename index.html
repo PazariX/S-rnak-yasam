@@ -1774,4 +1774,103 @@ setInterval(piyasaGuncelle, 300000);
   }
 })();
 </script>
+<script>
+(function () {
+  const buton = document.createElement("button");
+
+  buton.innerHTML = `
+    <div style="font-size:26px;">⚡</div>
+    <div>Elektrik Kesintileri</div>
+  `;
+
+  buton.style.cssText = `
+    display:block;
+    width:100%;
+    max-width:1200px;
+    margin:12px auto;
+    padding:15px;
+    background:white;
+    color:#14283c;
+    border:1px solid #ddd;
+    border-radius:12px;
+    font-weight:bold;
+    cursor:pointer;
+  `;
+
+  const pencere = document.createElement("dialog");
+
+  pencere.style.cssText = `
+    width:90%;
+    max-width:480px;
+    border:0;
+    border-radius:16px;
+    padding:20px;
+    color:#14283c;
+    box-shadow:0 0 0 100vmax #0008;
+  `;
+
+  pencere.innerHTML = `
+    <button id="elektrik-kapat"
+      style="float:right;padding:8px;
+      border:0;border-radius:8px;">
+      ✕
+    </button>
+
+    <h3>⚡ Elektrik Kesintileri</h3>
+
+    <p>Şırnak ve ilçelerinde planlı
+    elektrik kesintileri.</p>
+
+    <div style="background:#fff7df;
+      padding:12px;border-radius:10px;">
+      Otomatik veri bağlantısı henüz
+      kurulmadı. Güncel kesintileri
+      resmi sorgulama ekranından
+      öğrenebilirsiniz.
+    </div>
+
+    <a href="https://dedas.com.tr/bilgi-merkezi/planli-kesintiler"
+      target="_blank"
+      rel="noopener noreferrer"
+      style="display:block;background:#eab308;
+      color:#14283c;padding:14px;
+      margin-top:15px;border-radius:10px;
+      text-align:center;text-decoration:none;
+      font-weight:bold;">
+      Kesintileri Sorgula
+    </a>
+
+    <a href="tel:186"
+      style="display:block;background:#14283c;
+      color:white;padding:14px;
+      margin-top:10px;border-radius:10px;
+      text-align:center;text-decoration:none;">
+      📞 Elektrik Arıza Hattı 186
+    </a>
+
+    <p style="font-size:12px;color:#777;">
+      Kaynak: Dicle Elektrik
+    </p>
+  `;
+
+  document.body.appendChild(pencere);
+
+  const piyasa = document.getElementById(
+    "piyasa-paneli"
+  );
+
+  if (piyasa) {
+    piyasa.after(buton);
+  } else {
+    document.body.prepend(buton);
+  }
+
+  buton.onclick = () => pencere.showModal();
+
+  pencere.querySelector(
+    "#elektrik-kapat"
+  ).onclick = () => pencere.close();
+
+})();
+</script>
 </html>
