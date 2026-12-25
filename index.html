@@ -1439,4 +1439,74 @@ async function openValilikDuyurulari() {
   }
 }
 </script>
+  <script>
+(function () {
+  const panel = document.createElement("section");
+
+  panel.id = "piyasa-paneli";
+
+  panel.innerHTML = `
+    <style>
+      #piyasa-paneli {
+        background: white;
+        padding: 15px;
+        margin: 12px auto;
+        max-width: 1200px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #00000015;
+      }
+
+      .piyasa-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .piyasa-kart {
+        background: #f4f6f9;
+        padding: 12px 4px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .piyasa-kart strong {
+        display: block;
+        font-size: 16px;
+        margin-top: 8px;
+      }
+
+      .piyasa-kart span {
+        font-size: 12px;
+        font-weight: bold;
+      }
+    </style>
+
+    <h3 style="margin:0 0 12px;">
+      📊 Ekonomi ve Piyasalar
+    </h3>
+
+    <div class="piyasa-grid">
+
+      <div class="piyasa-kart">
+        <span style="color:#b8860b;">
+          GRAM ALTIN
+        </span>
+        <strong id="gram-altin">-- ₺</strong>
+      </div>
+
+      <div class="piyasa-kart">
+        <span style="color:#16834b;">
+          DOLAR
+        </span>
+        <strong id="dolar-kur">-- ₺</strong>
+      </div>
+
+      <div class="piyasa-kart">
+        <span style="color:#2563eb;">
+          EURO
+        </span>
+        <strong id="euro-kur">-- ₺</strong>
+      </div>
+
+    </div>
 </html>
