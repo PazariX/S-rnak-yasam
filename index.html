@@ -205,7 +205,7 @@ Yerel Haberler
 
 <button class="tile" onclick="openSection('Belediye Duyuruları')">
 <span class="emoji">📢</span>
-Duyurular
+duyurular
 </button>
 
 <button class="tile" onclick="openSection('Hava Durumu')">
@@ -279,6 +279,10 @@ function changeDistrict() {
 }
 
 function openSection(title) {
+  if (title === "Belediye Duyuruları") {
+    openValilikDuyurulari();
+    return;
+  }
   document.getElementById("sectionTitle").textContent = title;
   document.getElementById("sectionText").textContent =
     document.getElementById("district").value +
@@ -1383,3 +1387,56 @@ document.querySelectorAll("button.tile").forEach(button => {
 })();
 </script>
 </html>
+<script>
+async function openValilikDuyurulari() {
+  document.getElementById("sectionTitle").textContent =
+    "Şırnak Valiliği Duyuruları";
+
+  const alan = document.getElementById("sectionText");
+  alan.textContent = "Duyurular yükleniyor...";
+
+  document.getElementById("content").scrollIntoView({
+    behavior: "smooth"
+  });
+
+  try {
+    const response = await fetch("duyurular.json", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) throw new Error();
+
+    const duyurular = await response.json();
+    alan.textContent = "";
+
+    if (!duyurular.length) {
+      alan.textContent = "Henüz duyuru bulunmuyor.";
+      return;
+    }
+
+    duyurular.forEach(d => {
+      const kart = document.createElement("div");
+      kart.style.cssText =
+        "background:white;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #ddd;";
+
+      const tarih = document.createElement("small");
+      tarih.textContent = d.tarih || "Tarih belirtilmemiş";
+
+      const baslik = document.createElement("h3");
+      baslik.textContent = d.baslik;
+
+      const link = document.createElement("a");
+      link.href = d.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Duyurunun devamını oku →";
+
+      kart.append(tarih, baslik, link);
+      alan.appendChild(kart);
+    });
+
+  } catch (error) {
+    alan.textContent = "Duyurular şu anda yüklenemedi.";
+  }
+}
+</script>
