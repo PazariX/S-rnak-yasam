@@ -985,7 +985,30 @@ transportTypes.forEach(name => {
 function loadTransport() {
 
   list.replaceChildren();
+if (district.value === "Silopi") {
+  const takip = document.createElement("div");
 
+  takip.style.cssText = "background:#e8f5e9;padding:18px;border-radius:12px;margin-bottom:15px;";
+
+  takip.innerHTML = `
+    <h3>🚌 Silopi Canlı Otobüs Takibi</h3>
+    <p>Otobüslerin anlık konumlarını Silopi Kart uygulamasından takip edebilirsiniz.</p>
+
+    <a href="https://play.google.com/store/apps/details?id=com.movinton.silopikart"
+       target="_blank" rel="noopener noreferrer"
+       style="display:block;background:#16803c;color:white;padding:12px;border-radius:8px;text-align:center;text-decoration:none;margin-bottom:8px;">
+       📱 Android Otobüs Takibi
+    </a>
+
+    <a href="https://apps.apple.com/tr/app/silopi-kart/id6822214177"
+       target="_blank" rel="noopener noreferrer"
+       style="display:block;background:#172b4d;color:white;padding:12px;border-radius:8px;text-align:center;text-decoration:none;">
+       🍎 iPhone Otobüs Takibi
+    </a>
+  `;
+
+  list.appendChild(takip);
+}
   const routes = transportRoutes.filter(r =>
     r.district === district.value &&
     (type.value === "Tümü" || r.type === type.value)
