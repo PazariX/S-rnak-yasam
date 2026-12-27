@@ -428,7 +428,9 @@ ezanButton.addEventListener("click", async () => {
     ezanButton.textContent = "🔕 Ezan sesi kapalı";
   } else {
     try {
-      await ezanAudio.play();
+     await ezanAudio.play();
+ezanAudio.pause();
+ezanAudio.currentTime = 0;
     
       ezanEnabled = true;
       ezanButton.textContent = "🔔 Ezan sesi açık";
