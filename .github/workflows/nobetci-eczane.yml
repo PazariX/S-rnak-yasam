@@ -31,8 +31,13 @@ jobs:
               "content-type": "application/json"
           })
 
-          with urllib.request.urlopen(req, timeout=30) as response:
-              data = json.load(response)
+           try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as e:
+              print("HTTP hata kodu:", e.code)
+              print("Sunucu yaniti:", e.reason)
+              raise
 
           if data.get("success") is not True or not data.get("result"):
               raise RuntimeError("Eczane verisi alinamadi")
