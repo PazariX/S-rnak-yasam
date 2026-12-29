@@ -1,0 +1,58 @@
+name: Nobetci Eczane Guncelleme
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Eczane verilerini al
+        env:
+          COLLECTAPI_KEY: ${{ secrets.COLLECTAPI_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import urllib.request
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          url = "https://api.collectapi.com/health/dutyPharmacy?il=Sirnak"
+
+          req = urllib.request.Request(url, headers={
+              "authorization": os.environ["COLLECTAPI_KEY"],
+              "content-type": "application/json"
+          })
+
+          with urllib.request.urlopen(req, timeout=30) as response:
+              data = json.load(response)
+
+          if data.get("success") is not True or not data.get("result"):
+              raise RuntimeError("Eczane verisi alinamadi")
+
+          output = {
+              "date": datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%Y-%m-%d"),
+              "source": "CollectAPI",
+              "pharmacies": data["result"]
+          }
+
+          with open("eczaneler.json", "w", encoding="utf-8") as f:
+              json.dump(output, f, ensure_ascii=False, indent=2)
+          PY
+
+      - name: Verileri kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eczaneler.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Nobetci eczaneler guncellendi"
+            git push
+          f
