@@ -1554,9 +1554,10 @@ async function piyasaGuncelle() {
   const durum = document.getElementById("piyasa-durum");
 
   try {
-    const cevap = await fetch(
-      "https://finans.truncgil.com/today.json"
-    );
+const cevap = await fetch(
+  "https://finans.truncgil.com/today.json?t=" + Date.now(),
+  { cache: "no-store" }
+);
 
     if (!cevap.ok) throw new Error("API");
 
@@ -1675,7 +1676,8 @@ setInterval(piyasaGuncelle, 300000);
 
     try {
       const cevap = await fetch(
-        "https://finans.truncgil.com/today.json"
+      "https://finans.truncgil.com/today.json?t=" + Date.now(),
+{ cache: "no-store" }
       );
 
       if (!cevap.ok) throw new Error();
