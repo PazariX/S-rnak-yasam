@@ -278,7 +278,236 @@ function changeDistrict() {
   localStorage.setItem("district", district);
 }
 
+async function openRamazan() {
+  const district = document.getElementById("district").value;
+  const area = document.getElementById("sectionText");
+
+  document.getElementById("sectionTitle").textContent =
+    "Ramazan 2027 - " + district;
+
+  const panel = document.createElement("div");
+  panel.textContent = "İmsakiye yükleniyor...";
+  area.replaceChildren(panel);
+
+  document.getElementById("content").scrollIntoView({
+    behavior: "smooth"
+  });
+
+  try {
+    const response = await fetch("./ramazan.json");
+
+    if (!response.ok) throw new Error();
+
+    const data = await response.json();
+
+    if (!panel.isConnected) return;
+
+    function normalize(text) {
+      const key = String(text).toLocaleLowerCase("tr")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/ı/g, "i")
+        .replace(/[^a-z]/g, "");
+
+      if (key === "merkez" || key === "sirnak") {
+        return "sirnakmerkez";
+      }
+
+      if (key === "beytusebap") return "beytussebap";
+
+      return key;
+    }
+
+    const name = Object.keys(data.districts).find(
+      d => normalize(d) === normalize(district)
+    );
+
+    if (!name) {
+      panel.textContent = "Bu ilçe için imsakiye bulunamadı.";
+      return;
+    }
+
+    const days = data.districts[name].days;
+
+    if (data.year !== 2027 || days.length !== 29) {
+      throw new Error();
+    }
+
+    panel.innerHTML = `
+      <div style="background:linear-gradient(135deg,#083f36,#15735b);color:white;padding:22px;border-radius:18px;text-align:center;">
+        <div style="font-size:38px;color:#ffe29a;">☪️</div>
+        <h2 style="color:#ffe29a;margin:8px 0;">Ramazan 2027</h2>
+        <h3 id="ramazanIlce"></h3>
+        <p id="ramazanTarih"></p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="background:rgba(255,255,255,.12);padding:15px;border-radius:12px;">
+            🌙 İmsak
+            <h1 id="ramazanImsak" style="margin:10px 0;">--:--</h1>
+          </div>
+          <div style="background:rgba(255,255,255,.12);padding:15px;border-radius:12px;">
+            🌇 İftar
+            <h1 id="ramazanIftar" style="margin:10px 0;">--:--</h1>
+          </div>
+        </div>
+
+        <div style="background:rgba(0,0,0,.18);padding:18px;margin-top:15px;border-radius:12px;">
+          <div id="ramazanSayacBaslik"></div>
+          <h1 id="ramazanSayac" style="color:#ffe29a;margin:10px 0;font-size:32px;"></h1>
+        </div>
+      </div>
+
+      <h3 style="margin-top:25px;">📅 29 Günlük İmsakiye</h3>
+
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center;">
+          <thead style="background:#105d4e;color:white;">
+            <tr>
+              <th style="padding:12px;">Tarih</th>
+              <th>İmsak</th>
+              <th>Güneş</th>
+              <th>Öğle</th>
+              <th>İkindi</th>
+              <th>İftar</th>
+              <th>Yatsı</th>
+            </tr>
+          </thead>
+          <tbody id="ramazanTablo"></tbody>
+        </table>
+      </div>
+
+      <p style="font-size:12px;color:#666;margin-top:15px;">
+        Kaynak: Diyanet İşleri Başkanlığı
+      </p>
+    `;
+
+    const get = id => panel.querySelector("#" + id);
+
+    get("ramazanIlce").textContent = name;
+
+    const rows = [];
+
+    days.forEach((day, i) => {
+      const tr = document.createElement("tr");
+
+      const displayDate = new Date(day.date + "T12:00:00+03:00")
+        .toLocaleDateString("tr-TR", {
+          day: "numeric",
+          month: "short"
+        });
+
+      const values = [
+        displayDate,
+        day.imsak,
+        day.gunes,
+        day.ogle,
+        day.ikindi,
+        day.iftar,
+        day.yatsi
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.cssText = "padding:12px 6px;border-bottom:1px solid #ddd;";
+        tr.appendChild(td);
+      });
+
+      tr.style.background = i % 2 ? "#f0f8f4" : "#ffffff";
+      get("ramazanTablo").appendChild(tr);
+      rows.push(tr);
+    });
+
+    function updateCountdown() {
+      if (!panel.isConnected) {
+        clearInterval(timer);
+        return;
+      }
+
+      const now = Date.now();
+
+      const today = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/Istanbul"
+      }).format(new Date());
+
+      const current = days.find(d => d.date === today);
+
+      const showDay = current ||
+        days.find(d => d.date > today) ||
+        days[days.length - 1];
+
+      get("ramazanTarih").textContent =
+        showDay.day + ". Ramazan - " +
+        new Date(showDay.date + "T12:00:00+03:00")
+          .toLocaleDateString("tr-TR");
+
+      get("ramazanImsak").textContent = showDay.imsak;
+      get("ramazanIftar").textContent = showDay.iftar;
+
+      rows.forEach((row, i) => {
+        row.style.background = days[i].date === today
+          ? "#c9efdc"
+          : i % 2 ? "#f0f8f4" : "#ffffff";
+      });
+
+      let target = null;
+      let label = "";
+
+      if (today < days[0].date) {
+        target = Date.parse(days[0].date + "T" + days[0].imsak + ":00+03:00");
+        label = "İlk imsaka kalan süre";
+      } else {
+        for (const day of days) {
+          const imsak = Date.parse(day.date + "T" + day.imsak + ":00+03:00");
+          const iftar = Date.parse(day.date + "T" + day.iftar + ":00+03:00");
+
+          if (now < imsak) {
+            target = imsak;
+            label = "İmsaka kalan süre";
+            break;
+          }
+
+          if (now < iftar) {
+            target = iftar;
+            label = "İftara kalan süre";
+            break;
+          }
+        }
+      }
+
+      if (target === null) {
+        get("ramazanSayacBaslik").textContent = "Ramazan tamamlandı";
+        get("ramazanSayac").textContent = "Hayırlı Bayramlar";
+        return;
+      }
+
+      const seconds = Math.max(0, Math.ceil((target - now) / 1000));
+      const d = Math.floor(seconds / 86400);
+      const h = String(Math.floor(seconds / 3600) % 24).padStart(2, "0");
+      const m = String(Math.floor(seconds / 60) % 60).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+
+      get("ramazanSayacBaslik").textContent = label;
+
+      get("ramazanSayac").textContent =
+        (d > 0 ? d + " gün " : "") + h + ":" + m + ":" + s;
+    }
+
+    const timer = setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+  } catch (error) {
+    if (panel.isConnected) {
+      panel.textContent = "Ramazan imsakiyesi şu anda yüklenemedi.";
+    }
+  }
+}
+
 function openSection(title) {
+  if (title === "Ramazan İmsakiyesi") {
+    openRamazan();
+    return;
+  }
   if (title === "Nöbetçi Eczaneler") {
     openNobetciEczaneler();
     return;
