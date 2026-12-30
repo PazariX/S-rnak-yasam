@@ -13,11 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Kutuphaneleri kur
-        run: python3 -m pip install beautifulsoup4
-
-      - name: Eczane verilerini al
+      - name: Eczane verilerini al ve kaydet
         run: |
+          python3 -m pip install beautifulsoup4
+
           python3 - <<'PY'
           import json
           import urllib.request
@@ -36,16 +35,22 @@ jobs:
           with urllib.request.urlopen(req, timeout=30) as response:
               soup = BeautifulSoup(response.read(), "html.parser")
 
-          today = datetime.now(
-              ZoneInfo("Europe/Istanbul")
-          ).strftime("%Y-%m-%d")
+          today = datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%Y-%m-%d")
 
           date_input = soup.select_one('input[name="tarih1"]')
 
           if not date_input or date_input.get("value") != today:
               raise RuntimeError("Kaynak tarihi dogrulanamadi")
 
-          pharmacies = []
+          districts = {
+              "ŞIRNAK MERKEZ": "Şırnak Merkez",
+              "SİLOPİ": "Silopi",
+              "CİZRE": "Cizre",
+              "İDİL": "İdil",
+              "ULUDERE": "Uludere",
+              "BEYTÜŞŞEBAP": "Beytüşşebap",
+              "GÜÇLÜKONAK": "Güçlükonak"
+          }
 
           def icon_text(card, selector):
               icon = card.select_one(selector)
@@ -53,32 +58,31 @@ jobs:
                   return str(icon.next_sibling).strip()
               return ""
 
+          pharmacies = []
+
           for card in soup.select(".nobetci12"):
               title = card.select_one("h4")
-              phone_link = card.select_one('a[href^="tel:"]')
-              map_link = card.select_one('a[href*="google.com/maps"]')
+              tel = card.select_one('a[href^="tel:"]')
+              maps = card.select_one('a[href*="google.com/maps"]')
 
               name = title.get_text(" ", strip=True) if title else ""
               address = icon_text(card, "i.fa-home")
               district = icon_text(card, "i.fa-arrow-right")
-              phone = phone_link["href"][4:] if phone_link else ""
-
+              phone = tel["href"][4:] if tel else ""
               loc = ""
 
-              if map_link:
-                  loc = parse_qs(
-                      urlparse(map_link["href"]).query
-                  ).get("q", [""])[0]
+              if maps:
+                  loc = parse_qs(urlparse(maps["href"]).query).get("q", [""])[0]
 
-                  if loc in ("0.000000,0.000000", "0,0"):
-                      loc = ""
+              if loc in ("0.000000,0.000000", "0,0"):
+                  loc = ""
 
-              if not name or not district or not address or not phone:
-                  raise RuntimeError("Eksik eczane verisi")
+              if not name or not address or not phone or district not in districts:
+                  raise RuntimeError("Eksik veya gecersiz eczane verisi")
 
               pharmacies.append({
                   "name": name,
-                  "dist": district.title(),
+                  "dist": districts[district],
                   "address": address,
                   "phone": phone,
                   "loc": loc
@@ -100,8 +104,6 @@ jobs:
           print(len(pharmacies), "eczane kaydedildi")
           PY
 
-          - name: Verileri kaydet
-        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add eczaneler.json
@@ -109,6 +111,3 @@ jobs:
           git commit -m "Nobetci eczaneler guncellendi"
           git pull --rebase
           git push
-            git pull --rebase
-            git push
-          f
