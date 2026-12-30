@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-30",
+  "source": "Şırnak Eczacı Odası",
+  "source_url": "https://sirnakeo.org.tr/nobetci-eczaneler",
+  "pharmacies": [
+    {
+      "name": "NAS ECZANESİ",
+      "dist": "Şırnak Merkez",
+      "address": "GÜNDOĞDU MAHALLESİ SEMA KÜÇÜKSÖZ CADDESİ 2 NOLU SAĞLIK OCAĞI KARŞISI",
+      "phone": "05513505673",
+      "loc": "37.513756,42.463592"
+    },
+    {
+      "name": "SİDAR ECZANESİ",
+      "dist": "Beytüşşebap",
+      "address": "Aliçavuş Mahallesi 108.Sokak No:32/A",
+      "phone": "05013297480",
+      "loc": ""
+    },
+    {
+      "name": "ARAS ECZANESİ",
+      "dist": "Cizre",
+      "address": "KONAK MAHALLE ŞIRNAK CADDE NO:47/1",
+      "phone": "04866168999",
+      "loc": "37.335933,42.197283"
+    },
+    {
+      "name": "SEVGİ  ECZANESİ",
+      "dist": "İdil",
+      "address": "AŞAĞI MAHALLE HASTANE CADDE NO:7/D",
+      "phone": "04865512198",
+      "loc": "37.340621,41.901378"
+    },
+    {
+      "name": "DÖRTYOL ECZANESİ",
+      "dist": "Silopi",
+      "address": "YEŞİLTEPE MAHALLESİ İPEKYOLU BULVARI NO:52/1-2",
+      "phone": "04865027377",
+      "loc": "37.247360,42.468634"
+    },
+    {
+      "name": "ASLAN ECZANESİ",
+      "dist": "Uludere",
+      "address": "YEŞİLYOVA MAHALLESİ VATAN CADDESİ NO:10/D",
+      "phone": "04863513030",
+      "loc": "37.446954,42.845584"
+    }
+  ]
+}
