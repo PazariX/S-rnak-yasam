@@ -279,10 +279,16 @@ function changeDistrict() {
 }
 
 function openSection(title) {
+  if (title === "Nöbetçi Eczaneler") {
+    openNobetciEczaneler();
+    return;
+  }
+
   if (title === "Belediye Duyuruları") {
     openValilikDuyurulari();
     return;
   }
+
   document.getElementById("sectionTitle").textContent = title;
   document.getElementById("sectionText").textContent =
     document.getElementById("district").value +
@@ -291,6 +297,107 @@ function openSection(title) {
   document.getElementById("content").scrollIntoView({
     behavior: "smooth"
   });
+}
+
+async function openNobetciEczaneler() {
+  const district = document.getElementById("district").value;
+  const area = document.getElementById("sectionText");
+
+  document.getElementById("sectionTitle").textContent =
+    "Nöbetçi Eczaneler - " + district;
+
+  const box = document.createElement("span");
+  box.textContent = "Eczaneler yükleniyor...";
+  area.replaceChildren(box);
+
+  document.getElementById("content").scrollIntoView({
+    behavior: "smooth"
+  });
+
+  function normalize(value) {
+    const key = String(value).toLocaleLowerCase("tr")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ı/g, "i")
+      .replace(/[^a-z]/g, "");
+
+    if (["merkez", "sirnak"].includes(key)) return "sirnakmerkez";
+    if (key === "beytusebap") return "beytussebap";
+
+    return key;
+  }
+
+  try {
+    const response = await fetch("./eczaneler.json?t=" + Date.now(), {
+      cache: "no-store"
+    });
+
+    if (!response.ok) throw new Error("Veri alınamadı");
+
+    const data = await response.json();
+
+    if (!box.isConnected) return;
+
+    const today = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Istanbul"
+    }).format(new Date());
+
+    if (data.date !== today) {
+      box.textContent = "Bugünün nöbet listesi henüz güncellenmedi.";
+      return;
+    }
+
+    const list = data.pharmacies.filter(
+      p => normalize(p.dist) === normalize(district)
+    );
+
+    box.replaceChildren();
+
+    if (!list.length) {
+      box.textContent = "Bu ilçe için güncel nöbet bilgisi bulunamadı.";
+      return;
+    }
+
+    list.forEach(p => {
+      const card = document.createElement("span");
+      card.style.cssText = "display:block;background:white;padding:15px;border:1px solid #ddd;border-radius:12px;margin:12px 0;";
+
+      const name = document.createElement("strong");
+      name.style.color = "#dc2626";
+      name.textContent = p.name;
+
+      const address = document.createElement("span");
+      address.style.display = "block";
+      address.style.margin = "10px 0";
+      address.textContent = "📍 " + p.address;
+
+      const phone = document.createElement("a");
+      phone.href = "tel:" + String(p.phone).replace(/\D/g, "");
+      phone.textContent = "📞 " + p.phone;
+      phone.style.cssText = "display:block;color:#15803d;margin:10px 0;";
+
+      const map = document.createElement("a");
+      map.href = "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(p.loc || (p.name + " " + p.address + " " + district + " Şırnak"));
+      map.target = "_blank";
+      map.rel = "noopener noreferrer";
+      map.textContent = "🗺️ Yol tarifi";
+
+      card.append(name, address, phone, map);
+      box.appendChild(card);
+    });
+
+    const info = document.createElement("span");
+    info.style.cssText = "display:block;font-size:12px;color:#666;margin-top:10px;";
+    info.textContent = "Kaynak: Şırnak Eczacı Odası • " + data.date +
+      " | Gitmeden önce telefonla teyit ediniz.";
+    box.appendChild(info);
+
+  } catch (error) {
+    if (box.isConnected) {
+      box.textContent = "Nöbetçi eczane bilgileri şu anda alınamadı.";
+    }
+  }
 }
 
 const savedDistrict = localStorage.getItem("district");
