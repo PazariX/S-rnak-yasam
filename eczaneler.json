@@ -4,46 +4,46 @@
   "source_url": "https://sirnakeo.org.tr/nobetci-eczaneler",
   "pharmacies": [
     {
-      "name": "NAS ECZANESİ",
+      "name": "BAYRAM ECZANESİ",
       "dist": "Şırnak Merkez",
-      "address": "GÜNDOĞDU MAHALLESİ SEMA KÜÇÜKSÖZ CADDESİ 2 NOLU SAĞLIK OCAĞI KARŞISI",
-      "phone": "05513505673",
-      "loc": "37.513756,42.463592"
+      "address": "Bahçelievler Mahallesi Nucan Caddesi No:1/E kadın doğum acili karşısı",
+      "phone": "05434744841",
+      "loc": "37.518229,42.444427"
     },
     {
-      "name": "SİDAR ECZANESİ",
+      "name": "FORİA ECZANESİ",
       "dist": "Beytüşşebap",
-      "address": "Aliçavuş Mahallesi 108.Sokak No:32/A",
-      "phone": "05013297480",
-      "loc": ""
+      "address": "ELKİ MAHALLE 5 CADDE NO:11/B",
+      "phone": "04863112132",
+      "loc": "37.570683,43.164710"
     },
     {
-      "name": "ARAS ECZANESİ",
+      "name": "MEDYA ECZANESİ",
       "dist": "Cizre",
-      "address": "KONAK MAHALLE ŞIRNAK CADDE NO:47/1",
-      "phone": "04866168999",
-      "loc": "37.335933,42.197283"
+      "address": "DAĞKAPI MAHALLESİ MİRABDAL CADDESİ NO:7/1A",
+      "phone": "04866163570",
+      "loc": "37.322135,42.186935"
     },
     {
-      "name": "SEVGİ  ECZANESİ",
+      "name": "TEKÇE  ECZANESİ",
       "dist": "İdil",
-      "address": "AŞAĞI MAHALLE HASTANE CADDE NO:7/D",
-      "phone": "04865512198",
-      "loc": "37.340621,41.901378"
+      "address": "YUKARI MAHALLE İSTİKLAL CADDE NO:1/A",
+      "phone": "04865513393",
+      "loc": "37.341427,41.892030"
     },
     {
-      "name": "DÖRTYOL ECZANESİ",
+      "name": "ÖZEN ECZANESİ",
       "dist": "Silopi",
-      "address": "YEŞİLTEPE MAHALLESİ İPEKYOLU BULVARI NO:52/1-2",
-      "phone": "04865027377",
-      "loc": "37.247360,42.468634"
+      "address": "DİCLE MAHALLESİ 25.CADDE NO:44/B",
+      "phone": "04865181011",
+      "loc": "37.244144,42.465730"
     },
     {
-      "name": "ASLAN ECZANESİ",
+      "name": "HARUN ECZANESİ",
       "dist": "Uludere",
-      "address": "YEŞİLYOVA MAHALLESİ VATAN CADDESİ NO:10/D",
-      "phone": "04863513030",
-      "loc": "37.446954,42.845584"
+      "address": "Yeşilova Mahallesi Vatan Caddesi No:18/C",
+      "phone": "05466756748",
+      "loc": "37.447117,42.844514"
     }
   ]
 }
