@@ -4,46 +4,46 @@
   "source_url": "https://sirnakeo.org.tr/nobetci-eczaneler",
   "pharmacies": [
     {
-      "name": "ARYA ECZANESİ",
+      "name": "GÜL ECZANESİ",
       "dist": "Şırnak Merkez",
-      "address": "BAHÇELİEVLER MAHALLESİ NUJİN CADDESİ EKO ÇİFÇİLER MARKET YANI NO:24/B ARYA ECZANESİ",
-      "phone": "04865021122",
-      "loc": "37.516950,42.443498"
+      "address": "BAHÇELİEVLER MAHALLESİ NUJİN CADDE NO :26/B",
+      "phone": "04862162150",
+      "loc": "37.516917,42.443693"
     },
     {
-      "name": "SEMİH ECZANESİ",
+      "name": "SİDAR ECZANESİ",
       "dist": "Beytüşşebap",
-      "address": "ELKİ MAHALLESİ 5. CADDE NO:41/B",
-      "phone": "04863112145",
-      "loc": "37.570911,43.167678"
+      "address": "Aliçavuş Mahallesi 108.Sokak No:32/A",
+      "phone": "05013297480",
+      "loc": ""
     },
     {
-      "name": "HELİN ECZANESİ",
+      "name": "KERİMOĞLU ECZANESİ",
       "dist": "Cizre",
-      "address": "SUR MAHALLE PINARLI SOKAK NO:5/B",
-      "phone": "05466162556",
-      "loc": "37.321757,42.185341"
+      "address": "MEZARLIK CADDESİ MEM U ZİN TÜRBESİ KARŞISI",
+      "phone": "04866169743",
+      "loc": "37.322057,42.187404"
     },
     {
-      "name": "ARMİN ECZANESİ",
+      "name": "ÖZLEM ECZANESİ",
       "dist": "İdil",
-      "address": "ATAKENT MAHALLE ADİLE NAŞİT CADDE NO:3/C",
-      "phone": "04865512495",
-      "loc": "37.343957,41.883327"
+      "address": "YENİ MAHALLE ALANYA CADDESİ 135. SOKAK NO:209/C",
+      "phone": "05432012535",
+      "loc": "37.341533,41.900083"
     },
     {
-      "name": "NERGİZ ECZANESİ",
+      "name": "MAVİ ECZANESİ",
       "dist": "Silopi",
-      "address": "YENİ HASTANE YOLU ÜZERİNDE",
-      "phone": "05055433482",
-      "loc": "37.255629,42.455449"
+      "address": "YEŞİLTEPE MAHALLE 63. CADDE NO:12/D",
+      "phone": "04865182222",
+      "loc": "37.249114,42.468942"
     },
     {
-      "name": "MURAT ECZANESİ",
+      "name": "FIRAT  ECZANESİ",
       "dist": "Uludere",
-      "address": "YEŞİLYOVA MAHALLESİ VATAN CADDESİ NO:8/D",
-      "phone": "04863512800",
-      "loc": "37.446966,42.845816"
+      "address": "YEŞİLYUVA MAHALLESİ VATAN CADDESİ NO:13/C",
+      "phone": "04863512222",
+      "loc": "37.446760,42.844794"
     }
   ]
 }
